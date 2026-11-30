@@ -1,5 +1,5 @@
 
-import type { NovaConsulta, Status, Consulta, Sessao } from "./tipos";
+import type { NovaConsulta, Status, Consulta, Sessao, Contagem } from "./tipos";
 
 const CHAVE_SESSAO = "consultas:sessao";
 
@@ -179,4 +179,10 @@ export async function criarConta(
         email,
         senha
     });
+}
+
+// NOVO: os números do painel, calculados pelo banco com GROUP BY
+export async function buscarEstatisticas(): Promise<Contagem> {
+    const resposta = await enviar("GET", "/api/estatisticas");
+    return (await resposta.json()) as Contagem;
 }

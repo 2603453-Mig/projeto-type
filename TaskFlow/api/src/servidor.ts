@@ -23,6 +23,7 @@ app.use(express.json());
 
 // ---------- Consulta SQL principal ----------
 
+// Agora com as tags: uma subconsulta junta os nomes numa linha só
 const SELECT_CONSULTAS = `
     SELECT
         c.id,
@@ -36,8 +37,13 @@ const SELECT_CONSULTAS = `
         c.criada_em AS criadaEm,
         p.descricao AS procedimento
     FROM consultas c
-    LEFT JOIN procedimentos p ON p.consulta_id = c.id
+    LEFT JOIN procedimentos p
+        ON p.consulta_id = c.id
 `;
+// O banco devolve as tags como "estudo,ts" (ou null): viram um array
+function paraConsulta(linha: RowDataPacket): RowDataPacket {
+    return { ...linha, tags: linha.tags ? String(linha.tags).split(",") : [] };
+}
 
 // ---------- Organização dos resultados ----------
 
@@ -177,24 +183,36 @@ function corpoValido(req: Request): req is Request & { body: DadosConsulta } {
 
 // ---------- Listar consultas ----------
 
-app.get(
-    "/api/consultas",
-    exigirLogin,
-    async (_req: Request, res: Response) => {
-        const usuarioId = usuarioDe(res);
 
-        const [linhas] = await banco.execute<LinhaConsulta[]>(
-            `
-                ${SELECT_CONSULTAS}
-                WHERE c.usuario_id = ?
-                ORDER BY c.criada_em DESC, c.id DESC, p.ordem
-            `,
-            [usuarioId]
-        );
+// GET /api/consultas — listagem com filtros opcionais na URL
 
-        res.json(organizarConsultas(linhas));
+app.get("/api/consultas", exigirLogin, async (req, res) => {
+    let sql = `${SELECT_CONSULTAS} WHERE c.usuario_id = ?`;
+
+    const valores: (string | number)[] = [usuarioDe(res)];
+
+    const { status, busca } = req.query;
+
+    // Filtro por status
+    if (typeof status === "string" && STATUS.includes(status as Status)) {
+        sql += " AND c.status = ?";
+        valores.push(status);
     }
-);
+
+    // Busca pelo título
+    if (typeof busca === "string" && busca.trim() !== "") {
+        sql += " AND c.titulo LIKE ?";
+        valores.push(`%${busca.trim()}%`);
+    }
+
+    // Ordenação por prioridade e título
+    sql += " ORDER BY FIELD(c.prioridade, 'alta', 'media', 'baixa'), c.titulo";
+
+    const [linhas] = await banco.execute<RowDataPacket[]>(sql, valores);
+
+    res.json(linhas);
+});
+
 
 // ---------- Buscar consulta por ID ----------
 
@@ -304,6 +322,31 @@ app.post(
     }
 );
 
+// ---------- O PAINEL: estatísticas das consultas ----------
+app.get("/api/estatisticas", exigirLogin, async (_req, res) => {
+    const [linhas] = await banco.execute<RowDataPacket[]>(
+        `SELECT status, COUNT(*) AS quantidade
+         FROM consultas
+         WHERE usuario_id = ?
+         GROUP BY status`,
+        [usuarioDe(res)]
+    );
+
+    // Começa com zeros
+    const contagem: Record<Status, number> = {
+        marcada: 0,
+        confirmada: 0,
+        realizada: 0,
+        cancelada: 0
+    };
+
+    for (const linha of linhas) {
+        contagem[linha.status as Status] = Number(linha.quantidade);
+    }
+
+    res.json(contagem);
+});
+
 // ---------- Alterar status ----------
 
 app.patch(
@@ -374,7 +417,7 @@ app.delete(
 );
 
 
- // ---------- USUÁRIOS (Aula 5) ----------
+// ---------- USUÁRIOS (Aula 5) ----------
 
 app.post("/api/usuarios", async (req: Request, res: Response) => {
     const { nome, email, senha } = req.body as {

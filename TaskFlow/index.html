@@ -116,6 +116,7 @@
 
         </div>
 
+
         <!-- FORMULÁRIO DE CADASTRO -->
         <form class="formulario" id="formulario">
 
@@ -193,46 +194,52 @@
 
         <!-- ESTATÍSTICAS -->
         <ul class="estatisticas">
-
             <li class="estatistica">
-                <span class="estatistica__numero" id="marcada">0</span>
-
-                <span class="estatistica__rotulo">
-                    Marcada
-                </span>
+                <span id="total">0</span>
+                <span>Total</span>
             </li>
-
             <li class="estatistica">
-                <span class="estatistica__numero" id="confirmada">0</span>
-
-                <span class="estatistica__rotulo">
-                    Confirmada
-                </span>
+                <span id="marcadas">0</span>
+                <span>Marcadas</span>
             </li>
-
             <li class="estatistica">
-                <span class="estatistica__numero" id="realizada">0</span>
-
-                <span class="estatistica__rotulo">
-                    Realizada
-                </span>
+                <span id="confirmadas">0</span>
+                <span>Confirmadas</span>
             </li>
-
             <li class="estatistica">
-                <span class="estatistica__numero" id="cancelada">0</span>
-
-                <span class="estatistica__rotulo">
-                    Cancelada
-                </span>
+                <span id="realizadas">0</span>
+                <span>Realizadas</span>
             </li>
-
+            <li class="estatistica">
+                <span id="canceladas">0</span>
+                <span>Canceladas</span>
+            </li>
         </ul>
+
+        <p id="aviso-urgente" class="aviso aviso--oculto">
+            Atenção: há consultas de prioridade alta ainda marcadas.
+        </p>
+
+        <div class="filtros">
+            <div class="filtros__grupo" id="filtros-status">
+                <button class="filtro filtro--ativo" type="button" data-status="todos">Todas</button>
+                <button class="filtro" type="button" data-status="marcada">Marcadas</button>
+                <button class="filtro" type="button" data-status="confirmada">Confirmadas</button>
+                <button class="filtro" type="button" data-status="realizada">Realizadas</button>
+                <button class="filtro" type="button" data-status="cancelada">Canceladas</button>
+            </div>
+
+            <input class="busca" id="busca" type="search" placeholder="Pesquisar por título..." />
+        </div>
+
+        <p class="vazio" id="vazio" hidden>Nenhuma consulta encontrada.</p>
 
         <!-- SUGESTÃO DE CONSULTA -->
         <p class="aviso" id="comece-por" hidden></p>
 
         <!-- LISTAGEM DE CONSULTAS -->
         <ul class="lista" id="lista"></ul>
+
 
     </main>
 

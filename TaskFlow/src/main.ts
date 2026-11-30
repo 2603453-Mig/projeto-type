@@ -10,12 +10,13 @@ import {
     encerrarSessao,
     entrar,
     guardarSessao,
-    sessaoAtual
+    sessaoAtual,
+    buscarEstatisticas
 } from "./api";
 
 import type { Status, Consulta, Especialidade } from "./tipos";
 
-import { transformar } from "./servicos";
+//import { transformar } from "./servicos";
 
 
 // ---------- Parte 1: tipos primitivos ----------
@@ -36,6 +37,8 @@ console.log(`${nomeDoSistema} iniciado. Autor: ${autor}`);
 
 // Começa vazia: quem preenche é a API.
 let lista: Consulta[] = [];
+let statusSelecionado: Status | "todos" = "todos";
+let termoDeBusca = "";
 
 function mostrarErro(erro: unknown): void {
     elemento("erro").textContent =
@@ -194,68 +197,115 @@ function criarItem(consulta: Consulta, idUsuario: number): HTMLLIElement {
     return item;
 }
 
+// Quais consultas mostrar: filtrar, pesquisar e ordenar.
+function consultasVisiveis(): Consulta[] {
+    let resultado = lista;
+
+    // Filtro por status
+    if (statusSelecionado !== "todos") {
+        resultado = resultado.filter(
+            (consulta) => consulta.status === statusSelecionado
+        );
+    }
+
+    // Pesquisa pelo título
+    if (termoDeBusca.trim() !== "") {
+        resultado = resultado.filter(
+            (consulta) =>
+                consulta.titulo.toLowerCase().includes(
+                    termoDeBusca.trim().toLowerCase()
+                )
+        );
+    }
+
+    return ordenarConsultas(resultado);
+}
+
+// O painel vem pronto do banco (GROUP BY).
+async function atualizarPainel(): Promise<void> {
+    const contagem = await buscarEstatisticas();
+
+    const total =
+        contagem.marcada +
+        contagem.confirmada +
+        contagem.realizada +
+        contagem.cancelada;
+
+    elemento("total").textContent = String(total);
+    elemento("marcadas").textContent = String(contagem.marcada);
+    elemento("confirmadas").textContent = String(contagem.confirmada);
+    elemento("realizadas").textContent = String(contagem.realizada);
+    elemento("canceladas").textContent = String(contagem.cancelada);
+}
 
 // A função que desenha a tela inteira a partir da lista.
 function desenhar(): void {
+    const visiveis = consultasVisiveis();
 
-    // Ordena as consultas por prioridade.
-    const consultasOrdenadas = ordenarConsultas(lista);
-
-    // Cria os itens usando uma numeração própria para o usuário.
-    const itens = consultasOrdenadas.map((consulta, indice) =>
+    // Cria os itens da lista.
+    const itens = visiveis.map((consulta, indice) =>
         criarItem(consulta, indice + 1)
     );
 
     elemento("lista").replaceChildren(...itens);
 
+    // Mensagem quando não existem resultados.
+    elemento("vazio").hidden = visiveis.length > 0;
 
-    // Contagem das consultas por status.
-    let marcada = 0;
-    let confirmada = 0;
-    let realizada = 0;
-    let cancelada = 0;
-
-    for (const consulta of lista) {
-        if (consulta.status === "marcada") {
-            marcada++;
-        }
-
-        if (consulta.status === "confirmada") {
-            confirmada++;
-        }
-
-        if (consulta.status === "realizada") {
-            realizada++;
-        }
-
-        if (consulta.status === "cancelada") {
-            cancelada++;
-        }
-    }
-
-    elemento("marcada").textContent = String(marcada);
-    elemento("confirmada").textContent = String(confirmada);
-    elemento("realizada").textContent = String(realizada);
-    elemento("cancelada").textContent = String(cancelada);
-
-
-    // Encontra a primeira consulta de prioridade alta.
-    const indiceUrgente = consultasOrdenadas.findIndex(
-        (consulta) => consulta.prioridade === "alta"
+    // Aviso: existe consulta de prioridade alta marcada?
+    const existeUrgente = lista.some(
+        (consulta) =>
+            consulta.prioridade === "alta" &&
+            consulta.status === "marcada"
     );
 
-    if (indiceUrgente !== -1) {
-        const urgente = consultasOrdenadas[indiceUrgente];
+    elemento("aviso-urgente").classList.toggle(
+        "aviso--oculto",
+        !existeUrgente
+    );
 
-        elemento("comece-por").textContent =
-            `Comece por: #${indiceUrgente + 1} ${urgente.titulo}`;
-
-        elemento("comece-por").hidden = false;
-
-    } else {
-        elemento("comece-por").hidden = true;
+    // Todas as consultas foram realizadas?
+    if (
+        lista.length > 0 &&
+        lista.every((consulta) => consulta.status === "realizada")
+    ) {
+        console.log("Parabéns: todas as consultas foram realizadas!");
     }
+
+    // Atualiza o painel com os dados do banco.
+    atualizarPainel().catch(mostrarErro);
 }
+
+// Botões de filtro.
+elemento("filtros-status").addEventListener("click", (evento) => {
+    const alvo = evento.target;
+
+    if (!(alvo instanceof HTMLButtonElement)) {
+        return;
+    }
+
+    const escolhido = alvo.dataset.status;
+
+    if (!escolhido) {
+        return;
+    }
+
+    statusSelecionado = escolhido as Status | "todos";
+
+    // Atualiza o botão ativo.
+    for (const botao of elemento("filtros-status").querySelectorAll("button")) {
+        botao.classList.toggle("filtro--ativo", botao === alvo);
+    }
+
+    desenhar();
+});
+
+// Pesquisa enquanto digita.
+campo("busca").addEventListener("input", () => {
+    termoDeBusca = campo("busca").value;
+
+    desenhar();
+});
 
 
 // ---------- Parte 3: procedimentos do cadastro ----------

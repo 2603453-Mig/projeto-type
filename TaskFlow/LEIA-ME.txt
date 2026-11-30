@@ -1,19 +1,39 @@
-TaskFlow · Aula 1 (15/10) · arquivos iniciais
-=============================================
-
-Estes três arquivos vêm prontos. Você escreve o resto, seguindo o fascículo.
-
-  index.html          a página (repare nos ids: é por eles que o código acha a tela)
-  css/taskflow.css    a aparência (cores, cartões, prioridades)
-  src/dom.ts          três funções prontas para conversar com a tela
+Projeto_Consultas
+Alunos de CCO-1/2-B-N
+Alisson Foltran Ortega - 2627995
+Miguel Geme Stella - 2603453
 
 Como usar
-1. Crie a pasta do projeto num caminho simples, sem acentos nem espaços,
-   por exemplo C:\projetos\taskflow
-2. No terminal, dentro dela:  npm init -y   e   npm install -D typescript vite
-3. Copie para dentro dela o index.html, a pasta css e a pasta src deste zip.
-4. Siga o fascículo: package.json, tsconfig.json, tipos.ts, dados.ts e main.ts.
-5. Rode  npm run dev  e abra o endereço que aparecer (http://localhost:5173).
+
+Pré-requisitos
+
+Antes de iniciar o projeto, é necessário ter instalado:
+
+1. Node.js — versão compatível com as dependências do projeto
+2. npm — instalado junto com o Node.js
+3. MySQL ou MariaDB — para executar o banco de dados.
+4. phpMyAdmin, MySQL Workbench ou outro cliente para administrar o banco.
+
+Para verificar se Node.js e npm estão instalados, execute no terminal:
+
+"node -v"
+"npm -v"
+
+Instalação das dependências
+
+O projeto possui dependências na pasta principal e na pasta `api`. Por isso, execute a instalação nas duas pastas.
+
+Abra o terminal na pasta principal do projeto, onde está o `package.json` principal, e execute:
+
+"npm install"
+
+Em outro terminal, entre na pasta `api` e execute:
+
+"npm install"
+
+Aguarde a instalação terminar. Depois disso, as dependências estarão disponíveis para executar o frontend e a API.
+
+Rode  "npm run dev"  e abra o endereço que aparecer (http://localhost:5173).
 
 Atenção: NÃO abra o index.html com dois cliques. Pelo file:// a página fica em branco.
 A página só funciona pelo npm run dev.
