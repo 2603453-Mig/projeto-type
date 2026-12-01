@@ -37,3 +37,10 @@ Rode  "npm run dev"  e abra o endereço que aparecer (http://localhost:5173).
 
 Atenção: NÃO abra o index.html com dois cliques. Pelo file:// a página fica em branco.
 A página só funciona pelo npm run dev.
+
+Criar a pasta .env com
+
+DB_HOST=localhost
+DB_USUARIO=root
+DB_SENHA=
+JWT_SEGREDO=troque-por-uma-frase-longa-que-so-voce-sabe
