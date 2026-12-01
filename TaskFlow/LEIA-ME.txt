@@ -38,7 +38,7 @@ Rode  "npm run dev"  e abra o endereço que aparecer (http://localhost:5173).
 Atenção: NÃO abra o index.html com dois cliques. Pelo file:// a página fica em branco.
 A página só funciona pelo npm run dev.
 
-Criar a pasta .env com
+Criar a pasta .env na pasta /api com
 
 DB_HOST=localhost
 DB_USUARIO=root
